@@ -1,8 +1,8 @@
-name: Design
+name: Science
 included_manifests:
-- Shared
+- Pooled
 managed_uninstalls:
-- SharedWindowsUpdateRing
+- PooledWindowsUpdateRing
 conditional_items:
 - condition: machine_model CONTAINS "Dell"
   managed_profiles:

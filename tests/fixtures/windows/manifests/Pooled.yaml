@@ -1,6 +1,6 @@
-name: Shared
+name: Pooled
 managed_profiles:
-- SharedSoftwareUpdate
-- SharedLoginWindow
+- DisableCopilot
+- PooledWindowsUpdateRing
 managed_uninstalls:
 - OldSecurityAgent

@@ -1,8 +1,8 @@
-name: Design
+name: Science
 included_manifests:
-- Shared
+- Pooled
 managed_uninstalls:
-- SharedSoftwareUpdate
+- PooledUpdateDeferral
 conditional_items:
 - condition: NOT machine_type == "laptop"
   managed_profiles:

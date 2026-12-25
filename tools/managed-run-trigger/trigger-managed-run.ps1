@@ -21,7 +21,7 @@
     serialNumber, operatingSystem, area, location and catalog for the fleet:
     either a ReportMate API (one call for the whole fleet) or a CSV export with
     those columns. That avoids maintaining a second inventory here, and means
-    "everything in room B101" or "everything in the Kiosk catalog" are
+    "everything in room 114" or "everything in the Signage catalog" are
     first-class targets.
 
     The remediation it fires must already exist in Intune and be assigned to the
@@ -41,7 +41,7 @@ param(
     [string] $TargetBy = 'device',
 
     # Comma-separated. Ignored when TargetBy is 'all'. Matched case-insensitively
-    # and exactly - substring matching would make "Animation" also hit a Kiosk
+    # and exactly - substring matching would make "Science" also hit a Signage
     # device whose area happens to contain it.
     [string] $Target = '',
 

@@ -1,4 +1,4 @@
-name: IT
+name: Systems
 managed_installs:
 - Visual Studio Code
 managed_profiles:

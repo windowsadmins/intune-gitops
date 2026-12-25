@@ -13,7 +13,7 @@ import auth
 from consumers import registry
 
 SECRET = "test-secret"
-BODY = b"serial,usage,catalog,area,location,status\nSAMPLE001,Assigned,Staff,IT,B1101,Active\n"
+BODY = b"serial,usage,catalog,area,location,status\nSAMPLE001,Issued,Office,Systems,114,Active\n"
 
 
 NOW = 1_800_000_000

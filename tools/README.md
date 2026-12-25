@@ -73,7 +73,7 @@ Targets come from an inventory CSV (columns `deviceName`, `serialNumber`,
 dry run unless `-DryRun false` is passed:
 
 ```
-pwsh managed-run-trigger/trigger-managed-run.ps1 -InventoryCsv fleet.csv -TargetBy location -Target B101
+pwsh managed-run-trigger/trigger-managed-run.ps1 -InventoryCsv fleet.csv -TargetBy location -Target 114
 ```
 
 macOS devices that match are listed and left alone: Intune has no on-demand
