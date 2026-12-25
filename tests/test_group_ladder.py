@@ -18,14 +18,14 @@ import consumers.intune as intune  # noqa: E402
 
 
 ROWS = [
-    {"serial": "SAMPLE001", "usage": "Assigned", "catalog": "Staff",
-     "area": "IT", "location": "B1101", "status": "Active"},
-    {"serial": "SAMPLE002", "usage": "Assigned", "catalog": "Staff",
-     "area": "IT", "location": "B1101", "status": "Active"},
-    {"serial": "SAMPLE006", "usage": "Shared", "catalog": "Curriculum",
-     "area": "Design", "location": "C2204", "status": "Active"},
-    {"serial": "SAMPLE013", "usage": "Shared", "catalog": "Curriculum",
-     "area": "Design", "location": "C2210", "status": "Retired"},
+    {"serial": "SAMPLE001", "usage": "Issued", "catalog": "Office",
+     "area": "Systems", "location": "114", "status": "Active"},
+    {"serial": "SAMPLE002", "usage": "Issued", "catalog": "Office",
+     "area": "Systems", "location": "114", "status": "Active"},
+    {"serial": "SAMPLE006", "usage": "Pooled", "catalog": "Teaching",
+     "area": "Science", "location": "220", "status": "Active"},
+    {"serial": "SAMPLE013", "usage": "Pooled", "catalog": "Teaching",
+     "area": "Science", "location": "221", "status": "Retired"},
 ]
 OBJECTS = {r["serial"]: f"obj-{r['serial']}" for r in ROWS}
 
@@ -49,27 +49,27 @@ class LadderShape(unittest.TestCase):
     def test_five_rungs_broadest_to_narrowest(self):
         ladder = group_ladder(ROWS[0])
         self.assertEqual(ladder, [
-            "Devices-All",
-            "Devices-Assigned",
-            "Devices-Assigned-Staff",
-            "Devices-Assigned-Staff-IT",
-            "Devices-Assigned-Staff-IT-B1101",
+            "Endpoints-All",
+            "Endpoints-Issued",
+            "Endpoints-Issued-Office",
+            "Endpoints-Issued-Office-Systems",
+            "Endpoints-Issued-Office-Systems-114",
         ])
 
     def test_manifest_path_and_group_are_the_same_address(self):
         path = manifest_path(ROWS[0])
-        self.assertEqual(path, "Assigned/Staff/IT.yaml")
+        self.assertEqual(path, "Issued/Office/Systems.yaml")
         self.assertEqual(manifest_path_to_group("manifests/" + path),
-                         "Devices-Assigned-Staff-IT")
+                         "Endpoints-Issued-Office-Systems")
 
     def test_stray_punctuation_does_not_fork_a_group(self):
-        a = group_ladder({"usage": "Shared", "catalog": "Curriculum", "area": "Design Studio"})
-        b = group_ladder({"usage": "Shared", "catalog": "Curriculum", "area": "DesignStudio"})
+        a = group_ladder({"usage": "Pooled", "catalog": "Teaching", "area": "Science Lab"})
+        b = group_ladder({"usage": "Pooled", "catalog": "Teaching", "area": "ScienceLab"})
         self.assertEqual(a, b)
 
     def test_hostname_level_manifest_has_no_group_below_the_room(self):
-        deep = "manifests/Assigned/Staff/IT/B1101/ALEXRIVERA.yaml"
-        self.assertEqual(manifest_path_to_group(deep), "Devices-Assigned-Staff-IT-B1101")
+        deep = "manifests/Issued/Office/Systems/114/ALEXRIVERA.yaml"
+        self.assertEqual(manifest_path_to_group(deep), "Endpoints-Issued-Office-Systems-114")
 
     def test_manifest_outside_usage_roots_maps_nowhere(self):
         self.assertIsNone(manifest_path_to_group("manifests/CoreApps.yaml"))
@@ -82,9 +82,9 @@ class Convergence(unittest.TestCase):
     def test_active_devices_land_in_every_rung(self):
         fake = FakeGraph(devices=OBJECTS)
         self.assertEqual(run(ROWS, fake), 0)
-        self.assertEqual(fake.members_of("Devices-Assigned-Staff-IT-B1101"),
+        self.assertEqual(fake.members_of("Endpoints-Issued-Office-Systems-114"),
                          {"obj-SAMPLE001", "obj-SAMPLE002"})
-        self.assertEqual(len(fake.members_of("Devices-All")), 3)
+        self.assertEqual(len(fake.members_of("Endpoints-All")), 3)
 
     def test_retired_device_is_never_added(self):
         fake = FakeGraph(devices=OBJECTS)
@@ -113,10 +113,10 @@ class Convergence(unittest.TestCase):
         fake = FakeGraph(devices=OBJECTS)
         run(ROWS, fake)
         strangers = {f"obj-stranger-{i}" for i in range(40)}
-        fake.preload("Devices-All", fake.members_of("Devices-All") | strangers)
+        fake.preload("Endpoints-All", fake.members_of("Endpoints-All") | strangers)
         os.environ["MAX_REMOVAL_PCT"] = "10"
         self.assertEqual(run(ROWS, fake), 1)
-        self.assertTrue(strangers <= fake.members_of("Devices-All"))
+        self.assertTrue(strangers <= fake.members_of("Endpoints-All"))
 
     def test_small_removal_is_churn(self):
         os.environ["MAX_REMOVAL_PCT"] = "10"
@@ -130,12 +130,12 @@ class Convergence(unittest.TestCase):
         self.assertTrue(guards.removal_cap(1, 1, what="tiny"))
         self.assertTrue(guards.removal_cap(3, 3, what="tiny"))
 
-        room = "Devices-Shared-Curriculum-Design-C2204"
+        room = "Endpoints-Pooled-Teaching-Science-220"
         fake = FakeGraph(devices={k: v for k, v in OBJECTS.items() if k != "SAMPLE006"})
         fake.preload(room, {"obj-last-occupant"})
         self.assertEqual(run(ROWS, fake), 0)
         self.assertEqual(fake.members_of(room), set())
-        self.assertIn(OBJECTS["SAMPLE001"], fake.members_of("Devices-All"))
+        self.assertIn(OBJECTS["SAMPLE001"], fake.members_of("Endpoints-All"))
 
     def test_emptying_a_group_above_the_small_limit_is_capped(self):
         os.environ["MAX_REMOVAL_PCT"] = "10"

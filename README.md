@@ -32,13 +32,13 @@ is the condition translator, and the two sit side by side in
 
 ## The address
 
-A manifest lives at `Assigned/Staff/IT.yaml`. That path is `usage / catalog /
+A manifest lives at `Issued/Office/Systems.yaml`. That path is `usage / catalog /
 area`, three inventory columns. The same columns built the Entra group
-`Devices-Assigned-Staff-IT` in the enrollment layer, which already exists and
+`Endpoints-Issued-Office-Systems` in the enrollment layer, which already exists and
 already contains the right machines.
 
 ```
-manifests/Assigned/Staff/IT.yaml   <->   Devices-Assigned-Staff-IT
+manifests/Issued/Office/Systems.yaml   <->   Endpoints-Issued-Office-Systems
 ```
 
 A manifest path and a group name are the same address written twice, so the
@@ -193,7 +193,7 @@ it, with a date.
 | `MAX_REMOVAL_PCT` | `10` | Share of a group one run may remove |
 | `MAX_SMALL_REMOVAL` | `5` | Removals at or below this count skip the per-group share check; at most 10 |
 | `INTUNE_MANAGED_MARKER` | `managed-by-gitops` | Marks the objects this pipeline owns |
-| `INTUNE_GROUP_PREFIX` | `Devices` | First component of every group name |
+| `INTUNE_GROUP_PREFIX` | `Endpoints` | First component of every group name |
 | `PROTECTED_PROFILES` | `protected-profiles.yaml` | Profiles another pipeline owns |
 | `INTUNE_LAPTOP_MODELS_FILE` | unset | macOS laptop identifiers, see above |
 | `ENROLLMENT_CONSUMERS` | unset | Client consumers for the triggers, see `enrollment/README.md` |

@@ -86,7 +86,7 @@ estate are decorations, not guards.
 | `MAX_SMALL_REMOVAL` | `5` | Removals at or below this count skip the per-group percentage check, even when they empty the group; at most 10 |
 | `WHATIF` | unset | `true` to log every write instead of making it |
 | `FULL_RUN` | unset | `true` to process every row regardless of the cache |
-| `INTUNE_GROUP_PREFIX` | `Devices` | First component of every group name |
+| `INTUNE_GROUP_PREFIX` | `Endpoints` | First component of every group name |
 
 ## Triggers
 

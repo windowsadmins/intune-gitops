@@ -38,7 +38,7 @@ and `GroupMember.Read.All`.
 | Domain | What it flags |
 |---|---|
 | `assignments` | Every assignable object: assigned to deleted groups (orphans), empty groups, a group both included and excluded, All Devices / All Users targets, unassigned objects |
-| `config` | Profile conflicts reported by devices, same-setting-family overlap (`Assigned`/`Shared` variants of one profile sharing a group, which predicts a conflict), error hotspots |
+| `config` | Profile conflicts reported by devices, same-setting-family overlap (`Issued`/`Pooled` variants of one profile sharing a group, which predicts a conflict), error hotspots |
 | `apps` | App intent collisions: install and uninstall on one group, or required and available |
 | `compliance` | Unassigned compliance policies, notify-only policies that never block or retire, current non-compliant and error counts |
 

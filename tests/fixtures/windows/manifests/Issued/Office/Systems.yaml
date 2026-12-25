@@ -1,4 +1,4 @@
-name: IT
+name: Systems
 managed_installs:
 - Visual Studio Code
 managed_profiles:
@@ -13,4 +13,4 @@ conditional_items:
   - ModernOSPrefs
 - condition: NOT hostname CONTAINS "KIOSK"
   managed_scripts:
-  - StaffCleanup
+  - OfficeCleanup

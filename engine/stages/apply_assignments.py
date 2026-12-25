@@ -160,7 +160,7 @@ def load_protected() -> set[str]:
 
     data = yaml.safe_load(path.read_text()) or {}
     names: set[str] = set()
-    for section in ("All", "Assigned", "Shared"):
+    for section in ("All", "Issued", "Pooled"):
         for identifier in data.get(section) or []:
             if isinstance(identifier, str) and identifier.strip():
                 names.add(identifier.strip().rsplit(".", 1)[-1])

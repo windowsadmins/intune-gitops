@@ -1,7 +1,8 @@
-# Every rule the linter enforces, one manifest.
-name: Shared
+# Every rule the linter enforces, one manifest. This is what a build failure
+# is supposed to look like.
+name: Pooled
 managed_profiles:
-- SharedSoftwareUpdate
+- DisableCopilot
 conditional_items:
 
 # Rule 1: no filter property for architecture.
@@ -9,10 +10,10 @@ conditional_items:
   managed_profiles:
   - ArmPrefs
 
-# Rule 1: filter `model` is the marketing name, never the identifier.
-- condition: machine_model == "MacBookPro16,1"
+# Rule 1: Windows model names carry no form factor.
+- condition: machine_type == "laptop"
   managed_profiles:
-  - SpecificHardwarePrefs
+  - LaptopPowerPrefs
 
 # Rule 1: Intune rejects -endsWith on deviceName.
 - condition: hostname ENDSWITH "-LAB"
@@ -20,16 +21,16 @@ conditional_items:
   - LabPrefs
 
 # Rule 1: filters have no ordered comparison.
-- condition: os_vers_major >= 15
+- condition: os_version >= "10.0.26100"
   managed_scripts:
-  - NewOSOnly
+  - NewBuildsOnly
 
 # Rule 2: malformed.
-- condition: os_vers_major ==
+- condition: os_version ==
   managed_profiles:
   - BrokenPrefs
 
 # Rule 3: managed_apps under a condition is never read.
-- condition: machine_type == "laptop"
+- condition: os_version BEGINSWITH "10.0.26"
   managed_apps:
   - Company Portal

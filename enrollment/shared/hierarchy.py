@@ -9,21 +9,21 @@ from __future__ import annotations
 import os
 import re
 
-GROUP_PREFIX = os.getenv("INTUNE_GROUP_PREFIX", "Devices")
+GROUP_PREFIX = os.getenv("INTUNE_GROUP_PREFIX", "Endpoints")
 
 # Inventory statuses meaning "this device should not exist in any system".
 RETIRE_STATUSES = {"Retired", "Lost", "Stolen", "Returned Lease End", "Disposed"}
 
 # Top-level usages that own a manifest tree. A row with any other usage has no
-# manifest and no group ladder below Devices-All.
-USAGE_ROOTS = {"Assigned", "Shared"}
+# manifest and no group ladder below Endpoints-All.
+USAGE_ROOTS = {"Issued", "Pooled"}
 
 
 def sanitize(component: str | None) -> str:
     """Group-name components carry no spaces or punctuation.
 
-    Removing rather than replacing is deliberate: "Design Studio",
-    "DesignStudio" and "Design-Studio" collapse to one group, so a stray space
+    Removing rather than replacing is deliberate: "Science Lab",
+    "ScienceLab" and "Science-Lab" collapse to one group, so a stray space
     in inventory cannot silently fork a group.
     """
     return re.sub(r"[^A-Za-z0-9]+", "", (component or "").strip())
@@ -32,11 +32,11 @@ def sanitize(component: str | None) -> str:
 def group_ladder(row: dict) -> list[str]:
     """Five nested group names, broadest to narrowest.
 
-    Devices-All
-    Devices-{usage}
-    Devices-{usage}-{catalog}
-    Devices-{usage}-{catalog}-{area}
-    Devices-{usage}-{catalog}-{area}-{location}
+    Endpoints-All
+    Endpoints-{usage}
+    Endpoints-{usage}-{catalog}
+    Endpoints-{usage}-{catalog}-{area}
+    Endpoints-{usage}-{catalog}-{area}-{location}
 
     A device is placed in every rung, so a policy can address "every device",
     "every shared device", or "the machines in one room" without inventing a
@@ -72,7 +72,7 @@ def manifest_path(row: dict) -> str | None:
 
 
 def manifest_path_to_group(short_path: str) -> str | None:
-    """Inverse of manifest_path: manifests/Assigned/Staff/IT.yaml -> group.
+    """Inverse of manifest_path: manifests/Issued/Office/Systems.yaml -> group.
 
     Returns None for a manifest that does not map to a group -- anything
     outside the usage roots, and hostname-level manifests deeper than the

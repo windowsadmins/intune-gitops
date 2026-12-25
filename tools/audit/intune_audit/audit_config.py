@@ -11,7 +11,7 @@ from .common import Report, split_targets
 
 
 def _base(name: str) -> str:
-    for pre in ("Assigned", "Shared"):
+    for pre in ("Issued", "Pooled"):
         if name.startswith(pre):
             return name[len(pre):]
     return name

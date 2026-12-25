@@ -41,7 +41,7 @@ class ManifestWalk(unittest.TestCase):
 
     def test_manifests_outside_usage_roots_are_not_addresses(self):
         groups = {group for _p, group, _d in load_tree(WIN_TREE)}
-        self.assertIn("Devices-Assigned-Staff-IT", groups)
+        self.assertIn("Endpoints-Issued-Office-Systems", groups)
         self.assertNotIn(None, groups)
         self.assertEqual(len(groups), 3)
 
@@ -79,21 +79,21 @@ class Planning(unittest.TestCase):
         assignments, _excl, skipped = build_plan(WIN_TREE, WIN)
         self.assertEqual(skipped, [])
         pairs = {(a.key, a.name, a.group) for a in assignments}
-        self.assertIn(("managed_profiles", "EnableRemoteDesktop", "Devices-Assigned-Staff-IT"), pairs)
-        self.assertIn(("managed_apps", "Windows Terminal", "Devices-Assigned-Staff-IT"), pairs)
+        self.assertIn(("managed_profiles", "EnableRemoteDesktop", "Endpoints-Issued-Office-Systems"), pairs)
+        self.assertIn(("managed_apps", "Windows Terminal", "Endpoints-Issued-Office-Systems"), pairs)
         self.assertNotIn("NeverAssignedFromHere", {a.name for a in assignments})
 
     def test_conditional_entries_carry_a_rule(self):
         assignments, _e, _s = build_plan(WIN_TREE, WIN)
         by_name = {a.name: a for a in assignments}
         self.assertIn("osVersion", by_name["ModernOSPrefs"].filter_rule)
-        self.assertIn("-notContains", by_name["StaffCleanup"].filter_rule)
+        self.assertIn("-notContains", by_name["OfficeCleanup"].filter_rule)
         self.assertIsNone(by_name["EnableRemoteDesktop"].filter_rule)
 
     def test_two_blocks_for_one_item_become_one_or(self):
         import tempfile, pathlib
         with tempfile.TemporaryDirectory() as tmp:
-            path = pathlib.Path(tmp) / "Shared.yaml"
+            path = pathlib.Path(tmp) / "Pooled.yaml"
             path.write_text('conditional_items:\n'
                             '- condition: hostname BEGINSWITH "A"\n  managed_profiles: [P]\n'
                             '- condition: hostname BEGINSWITH "B"\n  managed_profiles: [P]\n')
@@ -104,7 +104,7 @@ class Planning(unittest.TestCase):
     def test_unconditional_entry_wins_over_a_condition(self):
         import tempfile, pathlib
         with tempfile.TemporaryDirectory() as tmp:
-            (pathlib.Path(tmp) / "Shared.yaml").write_text(
+            (pathlib.Path(tmp) / "Pooled.yaml").write_text(
                 'managed_profiles: [P]\nconditional_items:\n'
                 '- condition: hostname BEGINSWITH "A"\n  managed_profiles: [P]\n')
             (a,), _e, _s = build_plan(pathlib.Path(tmp), WIN)
@@ -113,7 +113,7 @@ class Planning(unittest.TestCase):
     def test_exclusion_is_live_only_when_inherited(self):
         assignments, exclusions, _s = build_plan(WIN_TREE, WIN)
         live, inert = resolve_exclusions(assignments, exclusions)
-        self.assertIn(("SharedWindowsUpdateRing", "Devices-Shared-Curriculum-Design"), live)
+        self.assertIn(("PooledWindowsUpdateRing", "Endpoints-Pooled-Teaching-Science"), live)
         self.assertTrue(any(name == "OldSecurityAgent" for name, _g in inert))
 
     def test_broken_tree_skips_rather_than_pretends(self):
@@ -129,24 +129,24 @@ class Planning(unittest.TestCase):
 
 def tenant(platform: str) -> FakeGraph:
     fake = FakeGraph()
-    for group in ("Devices-Shared", "Devices-Shared-Curriculum-Design",
-                  "Devices-Assigned-Staff-IT"):
+    for group in ("Endpoints-Pooled", "Endpoints-Pooled-Teaching-Science",
+                  "Endpoints-Issued-Office-Systems"):
         fake.groups[group] = f"gid-{group}"
     win_config = {"@odata.type": "#microsoft.graph.windows10CustomConfiguration"}
     mac_config = {"@odata.type": "#microsoft.graph.macOSCustomConfiguration"}
     if platform == "windows":
-        for name in ("DisableCopilot", "SharedWindowsUpdateRing", "EnableRemoteDesktop"):
+        for name in ("DisableCopilot", "PooledWindowsUpdateRing", "EnableRemoteDesktop"):
             fake.add_object("deviceConfigurations", name, **win_config)
         fake.add_object("configurationPolicies", "ModernOSPrefs", name_field="name",
                         platforms="windows10")
         fake.add_object("configurationPolicies", "DellCommandPrefs", name_field="name",
                         platforms="windows10")
         fake.add_object("deviceHealthScripts", "RepairWinget")
-        fake.add_object("deviceHealthScripts", "StaffCleanup")
+        fake.add_object("deviceHealthScripts", "OfficeCleanup")
         fake.add_object("mobileApps", "Windows Terminal",
                         **{"@odata.type": "#microsoft.graph.winGetApp"})
     else:
-        for name in ("SharedSoftwareUpdate", "SharedLoginWindow", "AdminTerminalPrefs",
+        for name in ("PooledUpdateDeferral", "PooledLoginWindow", "AdminTerminalPrefs",
                      "LaptopPowerPrefs", "DesktopEnergyPrefs"):
             fake.add_object("deviceConfigurations", name, **mac_config)
         fake.add_object("deviceShellScripts", "RepairMunki")
@@ -195,17 +195,17 @@ class Applying(unittest.TestCase):
     def test_remediations_are_never_detect_only(self):
         fake = tenant("windows")
         self.run_apply(WIN_TREE, "windows", fake)
-        (entry,) = assign_body(fake, "deviceHealthScripts", "StaffCleanup")
+        (entry,) = assign_body(fake, "deviceHealthScripts", "OfficeCleanup")
         self.assertTrue(entry["runRemediationScript"])
         self.assertIn("deviceAndAppManagementAssignmentFilterId", entry["target"])
 
     def test_live_exclusion_is_sent(self):
         fake = tenant("windows")
         self.run_apply(WIN_TREE, "windows", fake)
-        body = assign_body(fake, "deviceConfigurations", "SharedWindowsUpdateRing")
+        body = assign_body(fake, "deviceConfigurations", "PooledWindowsUpdateRing")
         kinds = {(e["target"]["@odata.type"], e["target"]["groupId"]) for e in body}
         self.assertIn(("#microsoft.graph.exclusionGroupAssignmentTarget",
-                       "gid-Devices-Shared-Curriculum-Design"), kinds)
+                       "gid-Endpoints-Pooled-Teaching-Science"), kinds)
 
     def test_apps_are_required_installs(self):
         fake = tenant("windows")
